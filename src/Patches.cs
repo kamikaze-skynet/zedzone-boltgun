@@ -22,6 +22,13 @@ namespace Boltgun
 
             try
             {
+                var sync = AccessTools.Method(typeof(ModLoader), nameof(ModLoader.SyncRuntimeMods));
+                if (sync != null) h.Patch(sync, postfix: new HarmonyMethod(typeof(Patches), nameof(SyncMods_Post)));
+            }
+            catch (Exception e) { PLog.Error("Patching ModLoader.SyncRuntimeMods failed", e); }
+
+            try
+            {
                 var reload = AccessTools.Method(typeof(BasicRangedWeapon), nameof(BasicRangedWeapon.Reload));
                 if (reload != null) h.Patch(reload, prefix: new HarmonyMethod(typeof(Patches), nameof(Reload_Pre)));
             }
@@ -49,6 +56,19 @@ namespace Boltgun
             try { Mags.Check(); } catch (Exception e) { PLog.Error("Magazine check failed", e); }
             try { Casings.Check(); } catch (Exception e) { PLog.Error("Casing check failed", e); }
             try { Parts.Check(); } catch (Exception e) { PLog.Error("Attachment check failed", e); }
+            try { LootTable.Refresh("mods loaded", OurGuids); } catch (Exception e) { PLog.Error("Loot table refresh failed", e); }
+        }
+
+        static readonly string[] OurGuids =
+        {
+            "f5fc9e37-40ad-46b3-ad71-6be84c155ae4", "bac356ff-83fd-47f1-a864-1a33e3c7ba5c",
+            "cfe0eb6a-4ba6-46f6-b7fc-0476d0a6cd2e", "8c0b9189-f401-48b1-8273-18bf8ed4f4ad",
+            "a9462c6d-1c5f-4cfe-b1d7-87bf808df939",
+        };
+
+        static void SyncMods_Post()
+        {
+            try { LootTable.Refresh("mod list changed", OurGuids); } catch (Exception e) { PLog.Error("Loot table refresh failed", e); }
         }
 
         static void Reload_Pre(BasicRangedWeapon __instance)

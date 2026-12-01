@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.21
+- Loot fix: the game builds its table of items that lie on room floors before Workshop items are added, so modded
+  items could never spawn on floors. The mod now rebuilds that table once all mods are loaded (and when the mod list
+  changes), so these items drop on floors again. The log shows the new table size and each item's chance per roll.
+
+
 ## 1.4.20
 - Bolt Pistol Magazine: Y offset 0.003 (lined up in the game's item editor) so it sits in the gun.
 
